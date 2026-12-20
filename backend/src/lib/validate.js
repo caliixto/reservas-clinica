@@ -15,8 +15,7 @@ export const isEmail = (v) => typeof v === 'string' && v.length <= 120 && EMAIL_
 export function validateClinicSettings(input = {}) {
 
   const depositsEnabled = input.depositsEnabled === true;
-  
-  
+
   const name = String(input.name ?? '').trim();
   if (name.length < 2 || name.length > 80) return fail('El nombre debe tener entre 2 y 80 caracteres.');
 
@@ -47,7 +46,7 @@ export function validateClinicSettings(input = {}) {
   return { ok: true, value: { name, color, cancelHours, tagline, address, phone, showName, website, depositsEnabled } };
 }
 
-export function validateService(input = {}) {
+export function validateService(input = {}, { depositsEnabled = false } = {}) {
   const name = String(input.name ?? '').trim();
   if (name.length < 2 || name.length > 80) return fail('El nombre del servicio debe tener entre 2 y 80 caracteres.');
 

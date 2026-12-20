@@ -25,6 +25,7 @@ const clinicSchema = new Schema(
     cancelHours: { type: Number, default: 24 },
     // Si la clínica conecta su propia cuenta de Stripe (Connect), el dinero va directo a ella.
     stripeAccountId: { type: String, default: null },
+    depositsEnabled: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

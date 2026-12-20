@@ -116,6 +116,7 @@ router.get('/settings', async (req, res) => {
       address: clinic.address,
       phone: clinic.phone,
       website: clinic.website,
+      depositsEnabled: clinic.depositsEnabled === true,
     },
     uploadsEnabled: UPLOADS_ENABLED,
     services: services.map(serviceDto),
@@ -130,6 +131,9 @@ router.put('/settings/clinic', async (req, res) => {
   if (!v.ok) return res.status(400).json({ error: v.error });
   Object.assign(req.clinic, v.value);
   await req.clinic.save();
+  if (!v.value.depositsEnabled) {
+    await Service.updateMany({ clinicId: req.clinic._id }, { $set: { depositCents: 0 } });
+  }
   res.json({ ok: true, ...v.value });
 });
 
@@ -169,14 +173,14 @@ router.delete('/settings/logo', async (req, res) => {
 });
 
 router.post('/services', async (req, res) => {
-  const v = validateService(req.body);
+  const v = validateService(req.body, { depositsEnabled: req.clinic.depositsEnabled === true });
   if (!v.ok) return res.status(400).json({ error: v.error });
   const service = await Service.create({ clinicId: req.clinic._id, ...v.value });
   res.status(201).json(serviceDto(service));
 });
 
 router.put('/services/:id', async (req, res) => {
-  const v = validateService(req.body);
+  const v = validateService(req.body, { depositsEnabled: req.clinic.depositsEnabled === true });
   if (!v.ok) return res.status(400).json({ error: v.error });
   // Las citas ya hechas conservan su señal (se guarda en cada Booking), así que editar es seguro.
   const service = await Service.findOneAndUpdate(
