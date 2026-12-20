@@ -13,6 +13,10 @@ const fail = (error) => ({ ok: false, error });
 export const isEmail = (v) => typeof v === 'string' && v.length <= 120 && EMAIL_RE.test(v.trim());
 
 export function validateClinicSettings(input = {}) {
+
+  const depositsEnabled = input.depositsEnabled === true;
+  
+  
   const name = String(input.name ?? '').trim();
   if (name.length < 2 || name.length > 80) return fail('El nombre debe tener entre 2 y 80 caracteres.');
 
@@ -40,7 +44,7 @@ export function validateClinicSettings(input = {}) {
     return fail('La web debe empezar por http:// o https:// (por ejemplo https://ampfisio.es).');
   }
 
-  return { ok: true, value: { name, color, cancelHours, tagline, address, phone, showName, website } };
+  return { ok: true, value: { name, color, cancelHours, tagline, address, phone, showName, website, depositsEnabled } };
 }
 
 export function validateService(input = {}) {
@@ -55,11 +59,14 @@ export function validateService(input = {}) {
   if (!Number.isInteger(priceCents) || priceCents <= 0 || priceCents > 100_000) {
     return fail('El precio no es válido.');
   }
-  const depositCents = Number(input.depositCents);
-  if (!Number.isInteger(depositCents) || depositCents < MIN_DEPOSIT_CENTS) {
-    return fail('La señal mínima es de 0,50 €.');
+  let depositCents = 0;
+  if (depositsEnabled) {
+    depositCents = Number(input.depositCents);
+    if (!Number.isInteger(depositCents) || depositCents < MIN_DEPOSIT_CENTS) {
+      return fail('La señal mínima es de 0,50 €.');
+    }
+    if (depositCents > priceCents) return fail('La señal no puede ser mayor que el precio.');
   }
-  if (depositCents > priceCents) return fail('La señal no puede ser mayor que el precio.');
 
   return { ok: true, value: { name, durationMin, priceCents, depositCents } };
 }
